@@ -41,6 +41,11 @@ textarea{min-height:84px;resize:vertical;line-height:1.5}
 .item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;display:grid;grid-template-columns:1fr 200px;gap:10px;align-items:center}
 .item b{font-weight:500}
 .item p{margin:3px 0 0;font-size:13.5px;color:var(--muted);line-height:1.5}
+.item.uat{grid-template-columns:1fr;gap:8px}
+.r3{display:grid;grid-template-columns:1fr 200px 1fr;gap:10px;align-items:start}
+.r3 label{margin:0;font-size:12.5px}
+.r3 textarea{min-height:58px;font-size:14px;margin-top:3px}
+.r3 select{margin-top:3px}
 table.dl{width:100%;border-collapse:collapse;font-size:14px}
 table.dl th{background:var(--navy);color:#fff;font-weight:500;text-align:left;padding:8px}
 table.dl td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
@@ -78,7 +83,7 @@ iframe{width:100%;height:720px;border:1px solid var(--line);border-radius:8px;ba
 .pvw iframe{display:block;margin:0 auto;max-width:none;transition:width .2s}
 input,textarea,select{max-width:100%}
 /* tablet */
-@media(max-width:1024px){.wrap{max-width:100%}.card{padding:18px}.item{grid-template-columns:1fr 190px}}
+@media(max-width:1024px){.wrap{max-width:100%}.card{padding:18px}.item{grid-template-columns:1fr 190px}.item.uat{grid-template-columns:1fr}.r3{grid-template-columns:1fr 170px 1fr}}
 /* phone */
 @media(max-width:640px){
   .band{padding:16px 12px}.band img{width:96px}.band h1{font-size:15px}.band.foot{padding:12px}
@@ -86,6 +91,7 @@ input,textarea,select{max-width:100%}
   h2{font-size:17px}p,li{font-size:14.5px}
   .kpis{grid-template-columns:repeat(2,1fr)}.kpi b{font-size:21px}
   .item{grid-template-columns:1fr;gap:8px}
+  .r3{grid-template-columns:1fr}
   .tabs button{padding:10px 8px}
   #dl,#dl tbody,#dl tr,#dl td{display:block;width:100%}
   #dl tr:first-child{display:none}
@@ -206,7 +212,7 @@ const TOTAL = DL.reduce((a, d) => a + d.usd, 0);
 /* ===== saved state ===== */
 const KEY = 'icf_hcm_status_tracker_v1';
 let S = {}; try { S = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
-S.uat = S.uat || {}; S.dl = S.dl || {}; S.pay = S.pay || {}; S.link = S.link || {};
+S.uat = S.uat || {}; S.dl = S.dl || {}; S.pay = S.pay || {}; S.link = S.link || {}; S.eg = S.eg || {}; S.icf = S.icf || {};
 /* a deliverable counts as completed once it is submitted or approved; then its report link is shown */
 const DONE = ['In progress', 'Submitted', 'Approved'], repName = id => stD(id) === 'In progress' ? 'progress report' : 'report', okLink = u => /^https?:\/\/\S+$/i.test(String(u || '').trim()), linkOf = id => DONE.includes(stD(id)) && okLink(S.link[id]) ? String(S.link[id]).trim() : '';
 if (S.msg == null) S.msg = 'Please find below the current status of the DIGIT HCM User Acceptance Testing action points and of the contract deliverables and payments.';
@@ -223,7 +229,10 @@ function renderForm(){
   $('to').value = S.to || ''; $('greet').value = S.greet || ''; $('msg').value = S.msg;
   let area = '';
   $('uat').innerHTML = UAT.map((u, i) => { const h = u.area !== area ? `<h3>${esc(u.area)}</h3>` : ''; area = u.area;
-    return `${h}<div class="item"><div><b>${i + 1}. ${esc(u.title)}</b><p>${esc(u.text)}</p></div><select data-u="${u.id}" aria-label="Status of ${esc(u.title)}">${opts(UAT_ST, stU(u.id))}</select></div>`; }).join('');
+    return `${h}<div class="item uat"><div><b>${i + 1}. ${esc(u.title)}</b><p>${esc(u.text)}</p></div>
+      <div class="r3"><label>eGov response<textarea data-eg="${u.id}" rows="2" placeholder="What eGov said or did">${esc(S.eg[u.id] || '')}</textarea></label>
+      <label>Status<select data-u="${u.id}" aria-label="Status of ${esc(u.title)}">${opts(UAT_ST, stU(u.id))}</select></label>
+      <label>ICF response<textarea data-icf="${u.id}" rows="2" placeholder="ICF retest result or reply">${esc(S.icf[u.id] || '')}</textarea></label></div></div>`; }).join('');
   $('qs').innerHTML = QS.map(([q, a]) => `<div class="item" style="grid-template-columns:1fr"><div><b>${esc(q)}</b><p>${esc(a)}</p></div></div>`).join('');
   $('dl').innerHTML = `<tr><th class="no">#</th><th>Payment trigger and deliverables</th><th class="hide">Invoice date</th><th>Amount</th><th>Deliverable status</th><th>Payment status</th></tr>` +
     DL.map((d, i) => `<tr><td class="no">${i + 1}</td><td><b style="font-weight:500">${esc(d.trigger)}</b><ul class="dlist">${d.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></td><td class="hide" data-l="Invoice date">${esc(d.inv)}</td>
@@ -240,8 +249,10 @@ const subject = () => `DIGIT HCM Status Update, ${today()}`;
 function emailHTML(){ const k = kpis(), F = 'font-family:Oswald,Arial,sans-serif;', th = 'background-color:#004080;color:#ffffff;font-weight:500;font-size:13px;padding:8px;text-align:left;', td = 'font-size:13.5px;color:#333333;padding:8px;border-bottom:1px solid #d6e2ef;vertical-align:top;';
   const h2 = t => `<p style="font-size:17px;color:#004080;font-weight:500;margin:26px 0 8px;border-bottom:2px solid #d6e2ef;padding-bottom:6px;">${t}</p>`;
   let area = '';
-  const uatRows = UAT.map((u, i) => { const h = u.area !== area ? `<tr><td colspan="3" style="font-size:13px;color:#004080;font-weight:500;padding:12px 8px 4px;">${esc(u.area)}</td></tr>` : ''; area = u.area;
-    return `${h}<tr><td class="cl" style="${td}width:24px;">${i + 1}</td><td class="cl" style="${td}"><strong style="font-weight:500;">${esc(u.title)}</strong><br><span style="font-size:12.5px;color:#5b6b7f;">${esc(u.text)}</span></td><td class="stc cl stk" style="${td}width:150px;">${pill(stU(u.id))}</td></tr>`; }).join('');
+  /* a response in its own column on a computer, or under the action point on a phone */
+  const resp = (v, lab, mob) => { v = String(v || '').trim(); if (mob) return v ? `<div class="mo" style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:12.5px;color:#333333;"><strong style="font-weight:500;color:#004080;">${lab}:</strong> ${esc(v).replace(/\n/g, '<br>')}</div>` : ''; return v ? esc(v).replace(/\n/g, '<br>') : '<span style="color:#9aa8b8;">None yet</span>'; };
+  const uatRows = UAT.map((u, i) => { const h = u.area !== area ? `<tr><td colspan="5" style="font-size:13px;color:#004080;font-weight:500;padding:12px 8px 4px;">${esc(u.area)}</td></tr>` : ''; area = u.area;
+    return `${h}<tr><td class="cl" style="${td}width:24px;">${i + 1}</td><td class="cl" style="${td}"><strong style="font-weight:500;">${esc(u.title)}</strong><br><span style="font-size:12.5px;color:#5b6b7f;">${esc(u.text)}</span>${resp(S.eg[u.id], 'eGov response', true)}${resp(S.icf[u.id], 'ICF response', true)}</td><td class="cl pc" style="${td}font-size:12.5px;">${resp(S.eg[u.id])}</td><td class="stc cl" style="${td}width:130px;">${pill(stU(u.id))}</td><td class="cl pc" style="${td}font-size:12.5px;">${resp(S.icf[u.id])}</td></tr>`; }).join('');
   const dlRows = DL.map((d, i) => `<tr><td class="cl nc" style="${td}width:24px;">${i + 1}</td><td class="cl" style="${td}"><strong style="font-weight:500;">${esc(d.trigger)}</strong><br><span class="inv" style="font-size:12.5px;color:#5b6b7f;">Invoice date: ${esc(d.inv)}</span></td><td class="amt cl stk" style="${td}text-align:right;white-space:nowrap;">${usd(d.usd)}<br><span style="font-size:12px;color:#5b6b7f;">${d.pct}%</span></td><td class="cl stk" style="${td}">${pill(stD(d.id))}${linkOf(d.id) ? `<br><a href="${esc(linkOf(d.id))}" target="_blank" style="display:inline-block;margin-top:6px;color:#004080;font-size:12.5px;font-weight:500;">View ${repName(d.id)}</a>` : ''}<div class="mo" style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${pill(stP(d.id))}</div></td><td class="cl stk pc" style="${td}">${pill(stP(d.id))}</td></tr>`).join('');
   const body = `<p style="font-size:17px;color:#333333;margin:0px;">Dear ${esc(S.greet || 'All')},</p>
     <p style="font-size:16px;color:#333333;line-height:1.7;margin:12px 0 0;">${esc(S.msg).replace(/\n/g, '<br>')}</p>
@@ -251,7 +262,7 @@ function emailHTML(){ const k = kpis(), F = 'font-family:Oswald,Arial,sans-serif
       <td class="kc" style="text-align:center;padding:10px;border:1px solid #d6e2ef;background-color:#f8fbff;"><span class="kp" style="font-size:22px;color:#004080;font-weight:600;">${k.paid} / ${DL.length}</span><br><span class="kl" style="font-size:12px;color:#5b6b7f;">Payments received</span></td></tr></table>
     ${h2('1. User Acceptance Testing (UAT)')}
     <p style="font-size:14px;color:#5b6b7f;margin:0 0 6px;">Date of testing: 25th November 2026. NMCP recommendations that need action from eGov.</p>
-    <table width="100%" style="border-collapse:collapse;"><tr><th class="cl" style="${th}">#</th><th class="cl" style="${th}">Action point</th><th class="cl hx" style="${th}">Deliverable status</th></tr>${uatRows}</table>
+    <table width="100%" style="border-collapse:collapse;"><tr><th class="cl" style="${th}">#</th><th class="cl" style="${th}">Action point</th><th class="cl pc" style="${th}">eGov response</th><th class="cl" style="${th}">Status</th><th class="cl pc" style="${th}">ICF response</th></tr>${uatRows}</table>
     ${h2('2. Deliverables and payment status')}
     <table width="100%" style="border-collapse:collapse;"><tr><th class="cl nc" style="${th}">#</th><th class="cl" style="${th}">Payment trigger</th><th class="cl hx" style="${th}text-align:right;">Amount</th><th class="cl hx" style="${th}">Deliverable status</th><th class="cl hx pc" style="${th}">Payment status</th></tr>${dlRows}
       <tr><td class="cl nc" style="${td}border-top:2px solid #004080;"></td><td class="cl" style="${td}border-top:2px solid #004080;font-weight:600;">Total</td><td class="cl" style="${td}border-top:2px solid #004080;text-align:right;font-weight:600;white-space:nowrap;" class="amt stk">${usd(TOTAL)}</td><td class="cl" style="${td}border-top:2px solid #004080;font-size:12.5px;"><span class="mo" style="display:none;max-height:0;overflow:hidden;mso-hide:all;">Received: ${usd(k.paidSum)}</span></td><td class="cl stk pc" style="${td}border-top:2px solid #004080;font-size:12.5px;">Received:<br>${usd(k.paidSum)}</td></tr></table>
@@ -276,7 +287,9 @@ function refresh(){ save(); preview(); }
 /* ===== events ===== */
 document.addEventListener('change', e => { const t = e.target;
   if (t.dataset.u) S.uat[t.dataset.u] = t.value; else if (t.dataset.d){ S.dl[t.dataset.d] = t.value; dirty(); renderForm(); refresh(); return; } else if (t.dataset.p) S.pay[t.dataset.p] = t.value; else return; dirty(); refresh(); });
-document.addEventListener('input', e => { const t = e.target; if (!t.dataset.k) return; S.link[t.dataset.k] = t.value; const a = $('rl_' + t.dataset.k), u = linkOf(t.dataset.k); if (a){ a.hidden = !u; a.href = u || '#'; } t.classList.toggle('bad', !!t.value.trim() && !okLink(t.value)); dirty(); clearTimeout(window._lt); window._lt = setTimeout(refresh, 300); });
+document.addEventListener('input', e => { const t = e.target;
+  if (t.dataset.eg || t.dataset.icf){ (t.dataset.eg ? S.eg : S.icf)[t.dataset.eg || t.dataset.icf] = t.value; dirty(); clearTimeout(window._rt); window._rt = setTimeout(refresh, 400); return; }
+  if (!t.dataset.k) return; S.link[t.dataset.k] = t.value; const a = $('rl_' + t.dataset.k), u = linkOf(t.dataset.k); if (a){ a.hidden = !u; a.href = u || '#'; } t.classList.toggle('bad', !!t.value.trim() && !okLink(t.value)); dirty(); clearTimeout(window._lt); window._lt = setTimeout(refresh, 300); });
 ['to', 'greet', 'msg'].forEach(k => $(k).addEventListener('input', () => { S[k] = $(k).value; dirty(); clearTimeout(window._t); window._t = setTimeout(refresh, 300); }));
 const recipients = () => (S.to || '').split(/[,;\s]+/).map(s => s.trim()).filter(Boolean);
 const okMail = s => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s);
@@ -296,8 +309,8 @@ $('send').onclick = async () => { const to = recipients(), bad = to.filter(s => 
 /* ===== Server: save with the Update button, load the latest when the tracker opens ===== */
 function counts(){ const closed = UAT.filter(u => stU(u.id) === 'Retested and closed').length, paid = DL.filter(d => stP(d.id) === 'Paid');
   return { open: UAT.length - closed, closed, approved: DL.filter(d => stD(d.id) === 'Approved').length, paid: paid.length, paidSum: +paid.reduce((a, d) => a + d.usd, 0).toFixed(2) }; }
-function payload(){ return { state: { uat: S.uat, dl: S.dl, pay: S.pay, link: S.link, to: S.to || '', greet: S.greet || '', msg: S.msg || '' }, counts: counts(),
-  items: [...UAT.map(u => ({ section: 'UAT: ' + u.area, id: u.id, name: u.title, status: stU(u.id) })), ...DL.map((d, i) => ({ section: 'Deliverable ' + (i + 1), id: d.id, name: d.trigger, status: stD(d.id), pay: stP(d.id), link: linkOf(d.id) }))] }; }
+function payload(){ return { state: { uat: S.uat, dl: S.dl, pay: S.pay, link: S.link, eg: S.eg, icf: S.icf, to: S.to || '', greet: S.greet || '', msg: S.msg || '' }, counts: counts(),
+  items: [...UAT.map(u => ({ section: 'UAT: ' + u.area, id: u.id, name: u.title, status: stU(u.id), eg: S.eg[u.id] || '', icf: S.icf[u.id] || '' })), ...DL.map((d, i) => ({ section: 'Deliverable ' + (i + 1), id: d.id, name: d.trigger, status: stD(d.id), pay: stP(d.id), link: linkOf(d.id) }))] }; }
 async function post(body){ body = JSON.stringify({ key: SEND_KEY, ...body });
   try { const r = await fetch(SEND_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body }); return await r.json(); }
   catch (e) { await fetch(SEND_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body }); return null; } }
@@ -316,7 +329,7 @@ async function loadSheet(quiet){ if (!SEND_URL) return; if (!quiet){ $('syn').cl
   try { const r = await (await fetch(`${SEND_URL}?action=load&key=${encodeURIComponent(SEND_KEY)}`)).json(); if (!r || r.ok === false) throw new Error(r && r.error);
     SHEET = r;
     if (r.state && r.updatedAt && !quiet && (!S.dirtyAt || new Date(r.updatedAt) > new Date(S.dirtyAt))){
-      S.uat = r.state.uat || {}; S.dl = r.state.dl || {}; S.pay = r.state.pay || {}; S.link = r.state.link || {}; ['to', 'greet', 'msg'].forEach(k => { if (r.state[k] != null) S[k] = r.state[k]; });
+      S.uat = r.state.uat || {}; S.dl = r.state.dl || {}; S.pay = r.state.pay || {}; S.link = r.state.link || {}; S.eg = r.state.eg || {}; S.icf = r.state.icf || {}; ['to', 'greet', 'msg'].forEach(k => { if (r.state[k] != null) S[k] = r.state[k]; });
       S.syncedAt = r.updatedAt; S.dirtyAt = null; save(); renderForm(); refresh(); }
     syncNote(); summary(); }
   catch (e) { if (!quiet){ $('syn').className = 'warn'; $('syn').textContent = 'Could not load from the Server, so the statuses saved on this device are shown.'; } summary(); } }
