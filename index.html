@@ -46,6 +46,10 @@ table.dl th{background:var(--navy);color:#fff;font-weight:500;text-align:left;pa
 table.dl td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
 table.dl td.n{text-align:right;white-space:nowrap}
 table.dl tr.tot td{font-weight:600;border-top:2px solid var(--navy)}
+table.dl input.lk{font-size:13px;padding:6px 8px;margin:3px 0;min-width:150px}
+table.dl input.lk.bad{border-color:#b91c1c}
+a.rep{display:inline-flex;align-items:center;gap:5px;color:var(--navy);font-size:13.5px;font-weight:500;margin-top:3px}
+a.rep svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 table.dl select{font-size:13.5px;padding:6px;margin:3px 0;min-width:150px}
 .dlist{margin:4px 0 0;padding-left:16px;font-size:12.5px;color:var(--muted);line-height:1.45}
 .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:500}
@@ -58,7 +62,13 @@ button:disabled{opacity:.55;cursor:default}
 .msg{margin-top:10px;font-size:14px}
 .msg.ok{color:#15803d}.msg.bad{color:#b91c1c}
 .tabs{display:flex;gap:8px;margin:4px 0 14px}
-.tab{background:#fff;color:var(--navy);border:1.5px solid var(--navy);flex:1;justify-content:center}
+.sync{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 4px}
+.sync span{font-size:13.5px}
+.sync span.warn{color:#b45309}
+table.sm td{font-size:13.5px}
+table.sm td.e{color:var(--muted);text-align:center;padding:16px}
+
+.tab{background:#fff;color:var(--navy);border:1.5px solid var(--navy);flex:1;justify-content:center;padding:10px 8px}
 .tab.on{background:var(--navy);color:#fff}
 iframe{width:100%;height:720px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .sizes{display:flex;gap:6px;margin:0 0 8px}
@@ -77,17 +87,17 @@ input,textarea,select{max-width:100%}
   .kpis{grid-template-columns:repeat(2,1fr)}.kpi b{font-size:21px}
   .item{grid-template-columns:1fr;gap:8px}
   .tabs button{padding:10px 8px}
-  table.dl,table.dl tbody,table.dl tr,table.dl td{display:block;width:100%}
-  table.dl tr:first-child{display:none}
-  table.dl tr{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:8px 10px}
-  table.dl td{border:0;padding:4px 0}
+  #dl,#dl tbody,#dl tr,#dl td{display:block;width:100%}
+  #dl tr:first-child{display:none}
+  #dl tr{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:8px 10px}
+  #dl td{border:0;padding:4px 0}
   table.dl td.no{font-weight:600;color:var(--navy)}
   table.dl td.no:before{content:'Payment '}
   table.dl td.hide,table.dl td.n{text-align:left}
   table.dl td[data-l]:before{content:attr(data-l) ': ';color:var(--muted);font-size:12.5px;display:block}
   table.dl td.n br{display:none}table.dl td.n .muted{margin-left:6px}
   table.dl tr.tot{border:2px solid var(--navy)}table.dl tr.tot td.no,table.dl tr.tot td.hide{display:none}
-  table.dl select{width:100%}
+  table.dl select,table.dl input.lk{width:100%}
   .btns button{flex:1;justify-content:center}
   .pvw{padding:0}iframe{height:620px}
 }
@@ -99,10 +109,11 @@ input,textarea,select{max-width:100%}
     <h1>Informatics Consultancy Firm (ICF-SL)</h1><p>Advancing Data-Driven Solutions for Health and Development</p></div>
   <div class="body"><div class="f1"><div class="f2"><div class="f3"><div class="card">
     <h2>DIGIT HCM Status Update Tracker</h2>
-    <div class="tabs" role="tablist"><button class="tab on" data-tab="trk" role="tab"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Tracker</button><button class="tab" data-tab="eml" role="tab"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>Email</button></div>
+    <div class="tabs" role="tablist"><button class="tab on" data-tab="trk" role="tab"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Tracker</button><button class="tab" data-tab="eml" role="tab"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>Email</button><button class="tab" data-tab="sum" role="tab"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Summary</button></div>
     <section id="trk">
-    <p class="muted">Update the status of each item below. Your changes are saved on this device. Open the Email tab to send the update.</p>
+    <p class="muted">Update the status of each item, then press Update to save it to the Server. The tracker opens with the latest update saved there. Open the Email tab to send the update.</p>
     <div class="kpis" id="kpis"></div>
+    <div class="sync"><button id="upd"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>Update to Server</button><span id="syn" class="muted"></span></div>
 
     <h2>1. User Acceptance Testing (UAT)</h2>
     <p class="muted">Date of testing: 25th November 2026. NMCP recommendations that need action from eGov.</p>
@@ -114,6 +125,7 @@ input,textarea,select{max-width:100%}
     <p class="muted">Annex A payment schedule, IFRC and Informatics Consultancy Firm.</p>
     <div style="overflow-x:auto"><table class="dl" id="dl"></table></div>
 
+    <div class="sync" style="margin-top:14px"><button id="upd2"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>Update to Server</button></div>
     </section>
     <section id="eml" hidden>
     <h2>Email details</h2>
@@ -131,6 +143,16 @@ input,textarea,select{max-width:100%}
     <div class="btns"><button id="send"><svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>Send status update</button>
       <button class="sec" id="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy email HTML</button></div>
     <div class="msg" id="out"></div>
+    </section>
+    <section id="sum" hidden>
+    <h2>Summary</h2>
+    <div class="kpis" id="kpis2"></div>
+    <p class="muted" id="last"></p>
+    <div class="sync"><button class="sec" id="rel"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Refresh from Server</button></div>
+    <h2>Emails sent</h2>
+    <div style="overflow-x:auto"><table class="dl sm" id="sent"></table></div>
+    <h2>Tracker updates</h2>
+    <div style="overflow-x:auto"><table class="dl sm" id="hist"></table></div>
     </section>
   </div></div></div></div></div>
   <div class="band foot"><p>10 Krootown Road, Freetown, Sierra Leone</p><p>© 2026 Informatics Consultancy Firm-Sierra Leone (ICF-SL)</p></div>
@@ -184,9 +206,12 @@ const TOTAL = DL.reduce((a, d) => a + d.usd, 0);
 /* ===== saved state ===== */
 const KEY = 'icf_hcm_status_tracker_v1';
 let S = {}; try { S = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
-S.uat = S.uat || {}; S.dl = S.dl || {}; S.pay = S.pay || {};
+S.uat = S.uat || {}; S.dl = S.dl || {}; S.pay = S.pay || {}; S.link = S.link || {};
+/* a deliverable counts as completed once it is submitted or approved; then its report link is shown */
+const DONE = ['In progress', 'Submitted', 'Approved'], repName = id => stD(id) === 'In progress' ? 'progress report' : 'report', okLink = u => /^https?:\/\/\S+$/i.test(String(u || '').trim()), linkOf = id => DONE.includes(stD(id)) && okLink(S.link[id]) ? String(S.link[id]).trim() : '';
 if (S.msg == null) S.msg = 'Please find below the current status of the DIGIT HCM User Acceptance Testing action points and of the contract deliverables and payments.';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const dirty = () => { S.dirtyAt = new Date().toISOString(); syncNote(); };
 const stU = id => S.uat[id] || UAT_ST[0], stD = id => S.dl[id] || DL_ST[0], stP = id => S.pay[id] || PAY_ST[0];
 const COL = { 'Awaiting eGov': ['#fff4e5', '#b45309'], 'In progress with eGov': ['#e8f1fd', '#0b5cad'], 'Fixed, awaiting retest': ['#eef2ff', '#4338ca'], 'Retested and closed': ['#e7f7ee', '#15803d'],
   'Not yet submitted': ['#f1f5f9', '#475569'], 'In progress': ['#e8f1fd', '#0b5cad'], 'Submitted': ['#eef2ff', '#4338ca'], 'Approved': ['#e7f7ee', '#15803d'], 'Not yet paid': ['#fdecec', '#b91c1c'], 'Invoiced': ['#fff4e5', '#b45309'], 'Paid': ['#e7f7ee', '#15803d'] };
@@ -200,10 +225,10 @@ function renderForm(){
   $('uat').innerHTML = UAT.map((u, i) => { const h = u.area !== area ? `<h3>${esc(u.area)}</h3>` : ''; area = u.area;
     return `${h}<div class="item"><div><b>${i + 1}. ${esc(u.title)}</b><p>${esc(u.text)}</p></div><select data-u="${u.id}" aria-label="Status of ${esc(u.title)}">${opts(UAT_ST, stU(u.id))}</select></div>`; }).join('');
   $('qs').innerHTML = QS.map(([q, a]) => `<div class="item" style="grid-template-columns:1fr"><div><b>${esc(q)}</b><p>${esc(a)}</p></div></div>`).join('');
-  $('dl').innerHTML = `<tr><th class="no">#</th><th>Payment trigger and deliverables</th><th class="hide">Invoice date</th><th>Amount</th><th>Status</th></tr>` +
+  $('dl').innerHTML = `<tr><th class="no">#</th><th>Payment trigger and deliverables</th><th class="hide">Invoice date</th><th>Amount</th><th>Deliverable status</th><th>Payment status</th></tr>` +
     DL.map((d, i) => `<tr><td class="no">${i + 1}</td><td><b style="font-weight:500">${esc(d.trigger)}</b><ul class="dlist">${d.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></td><td class="hide" data-l="Invoice date">${esc(d.inv)}</td>
-      <td class="n" data-l="Amount">${usd(d.usd)}<br><span class="muted">${d.pct}%</span></td><td class="st" data-l="Deliverable and payment"><select data-d="${d.id}" aria-label="Deliverable status">${opts(DL_ST, stD(d.id))}</select><select data-p="${d.id}" aria-label="Payment status">${opts(PAY_ST, stP(d.id))}</select></td></tr>`).join('') +
-    `<tr class="tot"><td class="no"></td><td>Total</td><td class="hide"></td><td class="n" data-l="Amount">${usd(TOTAL)}<br><span class="muted">100%</span></td><td></td></tr>`;
+      <td class="n" data-l="Amount">${usd(d.usd)}<br><span class="muted">${d.pct}%</span></td><td class="st" data-l="Deliverable status"><select data-d="${d.id}" aria-label="Deliverable status">${opts(DL_ST, stD(d.id))}</select>${DONE.includes(stD(d.id)) ? `<input class="lk" data-k="${d.id}" type="url" inputmode="url" placeholder="${stD(d.id) === 'In progress' ? 'Progress report link' : 'Report link'} (https://…)" value="${esc(S.link[d.id] || '')}" aria-label="${stD(d.id) === 'In progress' ? 'Progress report link' : 'Report link'}"><a class="rep" id="rl_${d.id}" href="${esc(linkOf(d.id) || '#')}" target="_blank" rel="noopener"${linkOf(d.id) ? '' : ' hidden'}><svg viewBox="0 0 24 24"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>View ${repName(d.id)}</a>` : ''}</td><td class="st" data-l="Payment status"><select data-p="${d.id}" aria-label="Payment status">${opts(PAY_ST, stP(d.id))}</select></td></tr>`).join('') +
+    `<tr class="tot"><td class="no"></td><td>Total</td><td class="hide"></td><td class="n" data-l="Amount">${usd(TOTAL)}<br><span class="muted">100%</span></td><td></td><td class="n" data-l="Received">Received<br>${usd(DL.filter(d => stP(d.id) === 'Paid').reduce((a, d) => a + d.usd, 0))}</td></tr>`;
 }
 function kpis(){ const closed = UAT.filter(u => stU(u.id) === 'Retested and closed').length, appr = DL.filter(d => stD(d.id) === 'Approved').length, paid = DL.filter(d => stP(d.id) === 'Paid'), paidSum = paid.reduce((a, d) => a + d.usd, 0);
   $('kpis').innerHTML = `<div class="kpi"><b>${UAT.length - closed}</b><span>UAT items open</span></div><div class="kpi"><b>${closed}</b><span>UAT items closed</span></div><div class="kpi"><b>${appr} / ${DL.length}</b><span>Deliverables approved</span></div><div class="kpi"><b>${paid.length} / ${DL.length}</b><span>Payments received (${usd(paidSum)})</span></div>`;
@@ -217,7 +242,7 @@ function emailHTML(){ const k = kpis(), F = 'font-family:Oswald,Arial,sans-serif
   let area = '';
   const uatRows = UAT.map((u, i) => { const h = u.area !== area ? `<tr><td colspan="3" style="font-size:13px;color:#004080;font-weight:500;padding:12px 8px 4px;">${esc(u.area)}</td></tr>` : ''; area = u.area;
     return `${h}<tr><td class="cl" style="${td}width:24px;">${i + 1}</td><td class="cl" style="${td}"><strong style="font-weight:500;">${esc(u.title)}</strong><br><span style="font-size:12.5px;color:#5b6b7f;">${esc(u.text)}</span></td><td class="stc cl stk" style="${td}width:150px;">${pill(stU(u.id))}</td></tr>`; }).join('');
-  const dlRows = DL.map((d, i) => `<tr><td class="cl" style="${td}width:24px;">${i + 1}</td><td class="cl" style="${td}"><strong style="font-weight:500;">${esc(d.trigger)}</strong><br><span style="font-size:12.5px;color:#5b6b7f;">Invoice date: ${esc(d.inv)}</span></td><td class="amt cl stk" style="${td}text-align:right;white-space:nowrap;">${usd(d.usd)}<br><span style="font-size:12px;color:#5b6b7f;">${d.pct}%</span></td><td class="cl stk" style="${td}">${pill(stD(d.id))}<br><span style="display:inline-block;height:5px;"></span><br>${pill(stP(d.id))}</td></tr>`).join('');
+  const dlRows = DL.map((d, i) => `<tr><td class="cl nc" style="${td}width:24px;">${i + 1}</td><td class="cl" style="${td}"><strong style="font-weight:500;">${esc(d.trigger)}</strong><br><span class="inv" style="font-size:12.5px;color:#5b6b7f;">Invoice date: ${esc(d.inv)}</span></td><td class="amt cl stk" style="${td}text-align:right;white-space:nowrap;">${usd(d.usd)}<br><span style="font-size:12px;color:#5b6b7f;">${d.pct}%</span></td><td class="cl stk" style="${td}">${pill(stD(d.id))}${linkOf(d.id) ? `<br><a href="${esc(linkOf(d.id))}" target="_blank" style="display:inline-block;margin-top:6px;color:#004080;font-size:12.5px;font-weight:500;">View ${repName(d.id)}</a>` : ''}<div class="mo" style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${pill(stP(d.id))}</div></td><td class="cl stk pc" style="${td}">${pill(stP(d.id))}</td></tr>`).join('');
   const body = `<p style="font-size:17px;color:#333333;margin:0px;">Dear ${esc(S.greet || 'All')},</p>
     <p style="font-size:16px;color:#333333;line-height:1.7;margin:12px 0 0;">${esc(S.msg).replace(/\n/g, '<br>')}</p>
     <table width="100%" style="border-collapse:collapse;margin-top:16px;"><tr>
@@ -226,14 +251,14 @@ function emailHTML(){ const k = kpis(), F = 'font-family:Oswald,Arial,sans-serif
       <td class="kc" style="text-align:center;padding:10px;border:1px solid #d6e2ef;background-color:#f8fbff;"><span class="kp" style="font-size:22px;color:#004080;font-weight:600;">${k.paid} / ${DL.length}</span><br><span class="kl" style="font-size:12px;color:#5b6b7f;">Payments received</span></td></tr></table>
     ${h2('1. User Acceptance Testing (UAT)')}
     <p style="font-size:14px;color:#5b6b7f;margin:0 0 6px;">Date of testing: 25th November 2026. NMCP recommendations that need action from eGov.</p>
-    <table width="100%" style="border-collapse:collapse;"><tr><th class="cl" style="${th}">#</th><th class="cl" style="${th}">Action point</th><th class="cl hx" style="${th}">Status</th></tr>${uatRows}</table>
+    <table width="100%" style="border-collapse:collapse;"><tr><th class="cl" style="${th}">#</th><th class="cl" style="${th}">Action point</th><th class="cl hx" style="${th}">Deliverable status</th></tr>${uatRows}</table>
     ${h2('2. Deliverables and payment status')}
-    <table width="100%" style="border-collapse:collapse;"><tr><th class="cl" style="${th}">#</th><th class="cl" style="${th}">Payment trigger</th><th class="cl hx" style="${th}text-align:right;">Amount</th><th class="cl hx" style="${th}">Deliverable and payment</th></tr>${dlRows}
-      <tr><td class="cl" style="${td}border-top:2px solid #004080;"></td><td class="cl" style="${td}border-top:2px solid #004080;font-weight:600;">Total</td><td class="cl" style="${td}border-top:2px solid #004080;text-align:right;font-weight:600;white-space:nowrap;" class="amt stk">${usd(TOTAL)}</td><td class="cl stk" style="${td}border-top:2px solid #004080;font-size:12.5px;">Received: ${usd(k.paidSum)}</td></tr></table>
+    <table width="100%" style="border-collapse:collapse;"><tr><th class="cl nc" style="${th}">#</th><th class="cl" style="${th}">Payment trigger</th><th class="cl hx" style="${th}text-align:right;">Amount</th><th class="cl hx" style="${th}">Deliverable status</th><th class="cl hx pc" style="${th}">Payment status</th></tr>${dlRows}
+      <tr><td class="cl nc" style="${td}border-top:2px solid #004080;"></td><td class="cl" style="${td}border-top:2px solid #004080;font-weight:600;">Total</td><td class="cl" style="${td}border-top:2px solid #004080;text-align:right;font-weight:600;white-space:nowrap;" class="amt stk">${usd(TOTAL)}</td><td class="cl" style="${td}border-top:2px solid #004080;font-size:12.5px;"><span class="mo" style="display:none;max-height:0;overflow:hidden;mso-hide:all;">Received: ${usd(k.paidSum)}</span></td><td class="cl stk pc" style="${td}border-top:2px solid #004080;font-size:12.5px;">Received:<br>${usd(k.paidSum)}</td></tr></table>
     <table width="100%" style="border-collapse:collapse;margin-top:24px;"><tr><td style="background-color:#eef5fd;border-left:4px solid #0066cc;padding:12px 14px;font-size:13.5px;color:#333333;line-height:1.6;">
       <strong style="font-weight:500;">This is an automated status update sent from a no reply address.</strong> Please do not reply to this email. For questions or comments, contact <a href="mailto:${CONTACT}" style="color:#004080;word-break:break-all;">${CONTACT}</a>.</td></tr></table>
     <p style="font-size:16px;color:#333333;line-height:1.6;margin:24px 0 0;">Warm regards,<br><br><strong>Mohamed Sillah Kanu</strong><br><em style="color:#004080;">Chief Executive Officer</em><br><a href="tel:+12408896759" style="color:#004080;text-decoration-line:none;">Tel: +1 240-889-6759</a></p>`;
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>@media only screen and (max-width:600px){.fr{padding:2px !important}.pad{padding:12px !important}.hd{padding:18px 12px !important}.kp{font-size:18px !important}.pl{white-space:normal !important}.stc{width:auto !important}.amt{white-space:normal !important;font-size:12.5px !important}.cl{padding:6px 4px !important;font-size:12.5px !important}.kc{padding:6px 2px !important}.kl{font-size:11px !important}}</style></head><body style="margin:0;padding:0;background-color:#e9eef5;">
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>@media only screen and (max-width:600px){.fr{padding:2px !important}.pad{padding:12px !important}.hd{padding:18px 12px !important}.kp{font-size:18px !important}.pl{white-space:normal !important}.stc{width:auto !important}.amt{white-space:normal !important;font-size:12.5px !important}.cl{padding:6px 4px !important;font-size:12.5px !important}.kc{padding:6px 2px !important}.nc{display:none !important}.pc{display:none !important}.mo{display:block !important;max-height:none !important;margin-top:5px !important}.inv{display:none !important}.pl{font-size:11px !important;padding:2px 7px !important}.kl{font-size:11px !important}}</style></head><body style="margin:0;padding:0;background-color:#e9eef5;">
 <table style="${F}font-size:medium;max-width:650px;background-color:#004080;color:#ffffff;" width="100%" align="center"><tr><td class="hd" style="padding:25px 30px;text-align:center;">
   <img style="vertical-align:middle;border:none;border-radius:8px;" src="${LOGO}" alt="ICF-SL Logo" width="140"><h3 style="margin:12px 0px 5px;font-size:14px;font-weight:500;letter-spacing:1px;">Informatics Consultancy Firm (ICF-SL)</h3><p style="margin:0px;font-size:10px;"><em>Advancing Data-Driven Solutions for Health and Development</em></p></td></tr></table>
 <table style="color:#000000;${F}font-size:medium;background-color:#f4f7fb;max-width:650px;border-collapse:collapse;padding:10px;" width="100%" align="center"><tr><td>
@@ -250,8 +275,9 @@ function refresh(){ save(); preview(); }
 
 /* ===== events ===== */
 document.addEventListener('change', e => { const t = e.target;
-  if (t.dataset.u) S.uat[t.dataset.u] = t.value; else if (t.dataset.d) S.dl[t.dataset.d] = t.value; else if (t.dataset.p) S.pay[t.dataset.p] = t.value; else return; refresh(); });
-['to', 'greet', 'msg'].forEach(k => $(k).addEventListener('input', () => { S[k] = $(k).value; clearTimeout(window._t); window._t = setTimeout(refresh, 300); }));
+  if (t.dataset.u) S.uat[t.dataset.u] = t.value; else if (t.dataset.d){ S.dl[t.dataset.d] = t.value; dirty(); renderForm(); refresh(); return; } else if (t.dataset.p) S.pay[t.dataset.p] = t.value; else return; dirty(); refresh(); });
+document.addEventListener('input', e => { const t = e.target; if (!t.dataset.k) return; S.link[t.dataset.k] = t.value; const a = $('rl_' + t.dataset.k), u = linkOf(t.dataset.k); if (a){ a.hidden = !u; a.href = u || '#'; } t.classList.toggle('bad', !!t.value.trim() && !okLink(t.value)); dirty(); clearTimeout(window._lt); window._lt = setTimeout(refresh, 300); });
+['to', 'greet', 'msg'].forEach(k => $(k).addEventListener('input', () => { S[k] = $(k).value; dirty(); clearTimeout(window._t); window._t = setTimeout(refresh, 300); }));
 const recipients = () => (S.to || '').split(/[,;\s]+/).map(s => s.trim()).filter(Boolean);
 const okMail = s => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s);
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(emailHTML()); $('out').className = 'msg ok'; $('out').textContent = 'The email HTML is copied.'; } catch (e) { $('out').className = 'msg bad'; $('out').textContent = 'Copying is blocked in this browser.'; } };
@@ -261,14 +287,50 @@ $('send').onclick = async () => { const to = recipients(), bad = to.filter(s => 
   if (!SEND_URL){ out.className = 'msg bad'; out.textContent = 'Sending is not set up yet: paste the Apps Script web app address into SEND_URL at the top of this file.'; return; }
   if (!confirm(`Send the status update to ${to.length} recipient${to.length > 1 ? 's' : ''}?`)) return;
   $('send').disabled = true; out.className = 'msg'; out.textContent = 'Sending…';
-  try { await fetch(SEND_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: SEND_KEY, to, subject: subject(), html: emailHTML() }) });
-    S.lastSent = new Date().toISOString(); save(); out.className = 'msg ok'; out.textContent = `Sent to ${to.length} recipient${to.length > 1 ? 's' : ''} at ${new Date().toLocaleTimeString()}. Check the Sent log sheet if anyone says it did not arrive.`; }
+  try { const r = await post({ to, subject: subject(), html: emailHTML(), ...payload() });
+    if (r && r.ok === false){ out.className = 'msg bad'; out.textContent = r.error === 'Not allowed' ? 'Not sent: the key in this file does not match SEND_KEY in the Apps Script.' : 'Not sent: ' + r.error; }
+    else { S.lastSent = new Date().toISOString(); S.dirtyAt = null; S.syncedAt = S.lastSent; save(); syncNote(); out.className = 'msg ok'; out.textContent = `Sent to ${to.length} recipient${to.length > 1 ? 's' : ''} at ${new Date().toLocaleTimeString()}. The statuses were saved to the Server too.`; loadSheet(true); } }
   catch (e) { out.className = 'msg bad'; out.textContent = 'Could not reach the sending service. Check the internet connection and try again.'; }
   $('send').disabled = false; };
 
+/* ===== Server: save with the Update button, load the latest when the tracker opens ===== */
+function counts(){ const closed = UAT.filter(u => stU(u.id) === 'Retested and closed').length, paid = DL.filter(d => stP(d.id) === 'Paid');
+  return { open: UAT.length - closed, closed, approved: DL.filter(d => stD(d.id) === 'Approved').length, paid: paid.length, paidSum: +paid.reduce((a, d) => a + d.usd, 0).toFixed(2) }; }
+function payload(){ return { state: { uat: S.uat, dl: S.dl, pay: S.pay, link: S.link, to: S.to || '', greet: S.greet || '', msg: S.msg || '' }, counts: counts(),
+  items: [...UAT.map(u => ({ section: 'UAT: ' + u.area, id: u.id, name: u.title, status: stU(u.id) })), ...DL.map((d, i) => ({ section: 'Deliverable ' + (i + 1), id: d.id, name: d.trigger, status: stD(d.id), pay: stP(d.id), link: linkOf(d.id) }))] }; }
+async function post(body){ body = JSON.stringify({ key: SEND_KEY, ...body });
+  try { const r = await fetch(SEND_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body }); return await r.json(); }
+  catch (e) { await fetch(SEND_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body }); return null; } }
+const when = iso => iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+function syncNote(){ const t = S.dirtyAt ? 'You have changes not yet saved. Press Update to save them to the Server.' : S.syncedAt ? 'Saved to the Server ' + when(S.syncedAt) + '.' : '';
+  $('syn').textContent = t; $('syn').className = S.dirtyAt ? 'warn' : 'muted'; }
+async function update(btn){ const b = [$('upd'), $('upd2')]; if (!SEND_URL){ alert('Paste the Apps Script web app address into SEND_URL at the top of this file.'); return; }
+  b.forEach(x => x.disabled = true); $('syn').className = 'muted'; $('syn').textContent = 'Saving to the Server…';
+  try { const r = await post({ action: 'save', ...payload() });
+    if (r && r.ok === false){ $('syn').className = 'warn'; $('syn').textContent = r.error === 'Not allowed' ? 'Not saved: the key in this file does not match SEND_KEY in the Apps Script.' : 'Not saved: ' + r.error; }
+    else { S.syncedAt = (r && r.updatedAt) || new Date().toISOString(); S.dirtyAt = null; save(); syncNote(); loadSheet(true); } }
+  catch (e) { $('syn').className = 'warn'; $('syn').textContent = 'Could not reach the Server. Check the internet connection and press Update again.'; }
+  b.forEach(x => x.disabled = false); }
+let SHEET = null;
+async function loadSheet(quiet){ if (!SEND_URL) return; if (!quiet){ $('syn').className = 'muted'; $('syn').textContent = 'Loading the latest update from the Server…'; }
+  try { const r = await (await fetch(`${SEND_URL}?action=load&key=${encodeURIComponent(SEND_KEY)}`)).json(); if (!r || r.ok === false) throw new Error(r && r.error);
+    SHEET = r;
+    if (r.state && r.updatedAt && !quiet && (!S.dirtyAt || new Date(r.updatedAt) > new Date(S.dirtyAt))){
+      S.uat = r.state.uat || {}; S.dl = r.state.dl || {}; S.pay = r.state.pay || {}; S.link = r.state.link || {}; ['to', 'greet', 'msg'].forEach(k => { if (r.state[k] != null) S[k] = r.state[k]; });
+      S.syncedAt = r.updatedAt; S.dirtyAt = null; save(); renderForm(); refresh(); }
+    syncNote(); summary(); }
+  catch (e) { if (!quiet){ $('syn').className = 'warn'; $('syn').textContent = 'Could not load from the Server, so the statuses saved on this device are shown.'; } summary(); } }
+function summary(){ const c = counts();
+  $('kpis2').innerHTML = `<div class="kpi"><b>${c.open}</b><span>UAT items open</span></div><div class="kpi"><b>${c.closed}</b><span>UAT items closed</span></div><div class="kpi"><b>${c.approved} / ${DL.length}</b><span>Deliverables approved</span></div><div class="kpi"><b>${c.paid} / ${DL.length}</b><span>Payments received (${usd(c.paidSum)})</span></div>`;
+  const sent = (SHEET && SHEET.sent) || [], hist = (SHEET && SHEET.updates) || [];
+  $('last').textContent = SHEET ? (SHEET.updatedAt ? 'Last update saved to the Server: ' + when(SHEET.updatedAt) + '.' : 'No update has been saved to the Server yet.') + ` Emails sent: ${sent.length}.` : 'Connect to the Server to see the emails sent and the update history.';
+  $('sent').innerHTML = `<tr><th>Sent at</th><th>Subject</th><th>Recipients</th><th>UAT open</th><th>Approved</th><th>Paid</th></tr>` + (sent.length ? sent.map(r => `<tr><td>${esc(when(r[0]))}</td><td>${esc(r[1])}</td><td>${esc(r[2])}<br><span class="muted">${esc(r[3])} recipient${r[3] == 1 ? '' : 's'}</span></td><td>${esc(r[4] ?? '')}</td><td>${esc(r[6] ?? '')}</td><td>${esc(r[7] ?? '')}</td></tr>`).join('') : '<tr><td class="e" colspan="6">No emails sent yet.</td></tr>');
+  $('hist').innerHTML = `<tr><th>Updated at</th><th>UAT open</th><th>UAT closed</th><th>Approved</th><th>Paid</th><th>Received</th><th>Note</th></tr>` + (hist.length ? hist.map(r => `<tr><td>${esc(when(r[0]))}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td>${r[5] !== '' && r[5] != null ? usd(+r[5]) : ''}</td><td>${esc(r[6])}</td></tr>`).join('') : '<tr><td class="e" colspan="7">No updates saved yet.</td></tr>'); }
+$('upd').onclick = update; $('upd2').onclick = update; $('rel').onclick = () => loadSheet(true).then(() => { if (!SHEET) alert('Could not reach the Server.'); });
+
 document.querySelectorAll('.sz').forEach(b => b.onclick = () => { document.querySelectorAll('.sz').forEach(x => x.classList.toggle('on', x === b)); const w = +b.dataset.w; $('pv').style.width = w ? w + 'px' : '100%'; });
-document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b)); $('trk').hidden = b.dataset.tab !== 'trk'; $('eml').hidden = b.dataset.tab !== 'eml'; if (b.dataset.tab === 'eml') preview(); window.scrollTo(0, 0); });
-renderForm(); refresh();
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { const t = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b)); ['trk', 'eml', 'sum'].forEach(k => $(k).hidden = k !== t); if (t === 'eml') preview(); if (t === 'sum'){ summary(); loadSheet(true); } window.scrollTo(0, 0); });
+renderForm(); refresh(); syncNote(); summary(); loadSheet();
 </script>
 </body>
 </html>
