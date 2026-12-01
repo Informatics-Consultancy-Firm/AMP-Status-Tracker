@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+/* ===== settings: paste the web app address from Apps Script (Deploy, New deployment, Web app) and the same key as in StatusUpdate.gs ===== */
+const SEND_URL = '';
+const SEND_KEY = 'CHANGE-ME-icf-status-2026';
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DIGIT HCM Status Update Tracker | ICF-SL</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#004080;--b2:#0066cc;--b3:#007bff;--bg:#f4f7fb;--ink:#1f2937;--muted:#5b6b7f;--line:#d6e2ef}
+*{box-sizing:border-box}
+body{margin:0;background:#e9eef5;font-family:Oswald,Arial,sans-serif;color:var(--ink)}
+.wrap{max-width:900px;margin:0 auto}
+.band{background:var(--navy);color:#fff;text-align:center;padding:22px 20px}
+.band img{width:120px;border-radius:8px;vertical-align:middle}
+.band h1{margin:10px 0 4px;font-size:17px;font-weight:500;letter-spacing:1px}
+.band p{margin:0;font-size:12px;font-style:italic}
+.band.foot{padding:16px 20px;font-size:12px;line-height:1.7}
+.band.foot p{font-style:normal}
+.body{background:var(--bg);padding:10px}
+.f1{border:4px solid var(--navy);border-radius:14px;padding:6px}
+.f2{border:3px solid var(--b2);border-radius:12px;padding:6px}
+.f3{border:2px solid var(--b3);border-radius:10px;padding:6px}
+.card{background:#fff;border:1px solid var(--navy);border-radius:8px;padding:22px}
+h2{font-weight:500;color:var(--navy);font-size:19px;margin:22px 0 8px;letter-spacing:.3px;border-bottom:2px solid var(--line);padding-bottom:6px}
+h2:first-child{margin-top:0}
+h3{font-weight:500;color:var(--navy);font-size:15px;margin:16px 0 6px}
+p,li{font-size:15px;line-height:1.6}
+.muted{color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,textarea,select{font-family:inherit;font-size:15px;width:100%;border:1px solid #b9c9dc;border-radius:7px;padding:8px 10px;color:var(--ink);background:#fff}
+textarea{min-height:84px;resize:vertical;line-height:1.5}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 4px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;background:#f8fbff}
+.kpi b{display:block;font-size:24px;font-weight:600;color:var(--navy)}
+.kpi span{font-size:12px;color:var(--muted)}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;display:grid;grid-template-columns:1fr 200px;gap:10px;align-items:center}
+.item b{font-weight:500}
+.item p{margin:3px 0 0;font-size:13.5px;color:var(--muted);line-height:1.5}
+table.dl{width:100%;border-collapse:collapse;font-size:14px}
+table.dl th{background:var(--navy);color:#fff;font-weight:500;text-align:left;padding:8px}
+table.dl td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+table.dl td.n{text-align:right;white-space:nowrap}
+table.dl tr.tot td{font-weight:600;border-top:2px solid var(--navy)}
+table.dl select{font-size:13.5px;padding:6px;margin:3px 0}
+.dlist{margin:4px 0 0;padding-left:16px;font-size:12.5px;color:var(--muted);line-height:1.45}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:500}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{font-family:inherit;font-size:15px;border:0;border-radius:8px;padding:10px 18px;cursor:pointer;background:var(--navy);color:#fff;display:inline-flex;align-items:center;gap:8px}
+button.sec{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button:disabled{opacity:.55;cursor:default}
+.note{border-left:4px solid var(--b2);background:#eef5fd;border-radius:6px;padding:10px 12px;font-size:14px;line-height:1.55;margin:10px 0}
+.msg{margin-top:10px;font-size:14px}
+.msg.ok{color:#15803d}.msg.bad{color:#b91c1c}
+.tabs{display:flex;gap:8px;margin:4px 0 14px}
+.tab{background:#fff;color:var(--navy);border:1.5px solid var(--navy);flex:1;justify-content:center}
+.tab.on{background:var(--navy);color:#fff}
+iframe{width:100%;height:720px;border:1px solid var(--line);border-radius:8px;background:#fff}
+@media(max-width:640px){.item{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.card{padding:14px}table.dl{font-size:13px}table.dl .hide{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="band"><img src="https://github.com/mohamedsillahkanu/gdp-dashboard-2/raw/6c7463b0d5c3be150aafae695a4bcbbd8aeb1499/ICF-SL.jpg" alt="ICF-SL logo">
+    <h1>Informatics Consultancy Firm (ICF-SL)</h1><p>Advancing Data-Driven Solutions for Health and Development</p></div>
+  <div class="body"><div class="f1"><div class="f2"><div class="f3"><div class="card">
+    <h2>DIGIT HCM Status Update Tracker</h2>
+    <div class="tabs" role="tablist"><button class="tab on" data-tab="trk" role="tab"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Tracker</button><button class="tab" data-tab="eml" role="tab"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>Email</button></div>
+    <section id="trk">
+    <p class="muted">Update the status of each item below. Your changes are saved on this device. Open the Email tab to send the update.</p>
+    <div class="kpis" id="kpis"></div>
+
+    <h2>1. User Acceptance Testing (UAT)</h2>
+    <p class="muted">Date of testing: 25th November 2026. NMCP recommendations that need action from eGov.</p>
+    <div id="uat"></div>
+    <h3>Questions answered during the session</h3>
+    <div id="qs"></div>
+
+    <h2>2. Deliverables and payment status</h2>
+    <p class="muted">Annex A payment schedule, IFRC and Informatics Consultancy Firm.</p>
+    <div style="overflow-x:auto"><table class="dl" id="dl"></table></div>
+
+    </section>
+    <section id="eml" hidden>
+    <h2>Email details</h2>
+    <label for="to">Recipients (separate the email addresses with commas)</label>
+    <textarea id="to" style="min-height:60px" placeholder="name@ifrc.org, name@egov.org"></textarea>
+    <label for="greet">Greeting name, after "Dear"</label>
+    <input id="greet" placeholder="All">
+    <label for="msg">Update message</label>
+    <textarea id="msg"></textarea>
+
+    <h2>Email preview</h2>
+    <div class="note">Recipients get this as a no reply email. The notice at the bottom tells them not to reply and gives your contact email instead.</div>
+    <iframe id="pv" title="Email preview"></iframe>
+    <div class="btns"><button id="send"><svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>Send status update</button>
+      <button class="sec" id="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy email HTML</button></div>
+    <div class="msg" id="out"></div>
+    </section>
+  </div></div></div></div></div>
+  <div class="band foot"><p>10 Krootown Road, Freetown, Sierra Leone</p><p>© 2026 Informatics Consultancy Firm-Sierra Leone (ICF-SL)</p></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LOGO = 'https://github.com/mohamedsillahkanu/gdp-dashboard-2/raw/6c7463b0d5c3be150aafae695a4bcbbd8aeb1499/ICF-SL.jpg';
+const CONTACT = 'mohamed.kanu@informaticsconsultancyfirm.com';
+
+/* ===== UAT items from "DIGIT HCM User Acceptance Testing: Feedback and Action Points" ===== */
+const UAT = [
+  ['Login and connectivity', 'Login with weak internet', 'Login should work reliably in low connectivity areas, with offline login for users who have already signed in on the device.'],
+  ['Barcode scanning and verification', 'Multiple device scanning', 'Confirm that four or more devices can scan at the same time.'],
+  ['Barcode scanning and verification', 'Duplicate barcodes', 'Block a barcode that has already been scanned and warn that the bale is already recorded.'],
+  ['Barcode scanning and verification', 'Individual ITN scanning', 'Remove the scan button for individual ITNs at distribution points.'],
+  ['Household registration and beneficiary information', 'Daily household target', 'Remove the fixed limit of 350 households for 10 days, or make it configurable at campaign level.'],
+  ['Household registration and beneficiary information', 'Distribution point on the HHR screen', 'Move the distribution point field to the end of the registration flow.'],
+  ['Household registration and beneficiary information', 'Shared phone numbers', 'Accept more than one beneficiary registered with the same telephone number.'],
+  ['Household registration and beneficiary information', 'Search by identification number', 'Support the National Identification Number (NIN) and the Voter ID in the search tab.'],
+  ['E-token and complaint management', 'E-token and distribution point', 'Change the E-token pop-up to: "Write the E-token and the distribution point on the household card before you continue."'],
+  ['E-token and complaint management', 'Complaint telephone number', 'Change the complaints telephone field from 10 digits to the 9 digit Sierra Leone format.'],
+  ['Distribution and stock management', 'Partial acceptance', 'Add an "Unknown" option under partial acceptance, with a text field for the PHU Supervisor to explain.'],
+  ['Distribution and stock management', 'Terminology', 'Replace "Stock Loss" with "Stock Discrepancy" throughout the system.'],
+  ['Distribution and stock management', 'Quantity validation', 'Show an error and stop the user when the quantity scanned is more than the quantity expected.'],
+  ['Distribution and stock management', 'Remaining stock alert', 'Alert the Warehouse Manager when there is a remaining stock balance to report.'],
+  ['Distribution and stock management', 'Units for PHU to distribution point transfers', 'Record PHU to distribution point quantities in pieces, converting bales with the ITNs per bale in the campaign configuration.'],
+  ['Distribution and stock management', 'Receipt at distribution points', 'Confirm and record bednets received at distribution points in pieces.'],
+  ['Reporting', 'Summary Report tab for distribution', 'Show date, stock received, issued, distributed and discrepancy in the Summary Report tab, and remove the separate View Report tab.']
+].map(([area, title, text], i) => ({ id: 'u' + (i + 1), area, title, text }));
+const QS = [['Will there be a help desk during the campaign?', 'Yes. A dedicated help desk will support the pilot and the campaign; eGov support is needed for server or app fixes.'],
+  ['Do all bednet bales have barcodes and QR codes?', 'Mr. Philip confirmed that all bales supplied to Kambia District have barcodes. NMCP will confirm for the remaining districts.']];
+const UAT_ST = ['Awaiting eGov', 'In progress with eGov', 'Fixed, awaiting retest', 'Retested and closed'];
+
+/* ===== Annex A payment schedule ===== */
+const DL = [
+  ['Contract signature and mobilization', 'On signature, Aug 2026', 9182.04, 8.8, ['Signed contract', 'eGov engagement diagnostic checklist completed', 'ICF team trained on DIGIT HCM configuration, certified by eGov']],
+  ['Platform design and configuration readiness', 'Oct 2026', 10482.13, 10.1, ['Requirements documentation', 'Approved ITN workflow', 'Wireframes and prototypes signed off by eGov', 'APK rollout roadmap']],
+  ['Hosting infrastructure, pass-through', 'Nov 2026', 18024.69, 17.4, ['Hosting arrangement approved in writing by NMCP, DDPI and IFRC', 'Hosting provider or DPPI invoice submitted', 'Hosting architecture documentation lodged', 'UAT and production environments established and accessible']],
+  ['Training and capacity building', 'Jan 2027', 14185.24, 13.7, ['ToT completion report for the national digitalization support team', 'District cascade training completion reports for all targeted districts', 'User manuals, SOPs, quick reference guides and troubleshooting job aids issued', 'Explainer video suite delivered']],
+  ['Testing, UAT and Pilot', 'Feb 2027', 16938.82, 16.3, ['Technical and multi-device testing report', 'Device fleet configured and device readiness summary submitted', 'UAT completion package and production readiness sign-off', 'OWASP Top-10 assessment completed with high and critical findings remediated', 'Pilot evaluation and readiness report (Kambia)', 'Lessons learned documented', 'Post-pilot optimization package and updated build approved for scale-up']],
+  ['Campaign implementation support', 'Mar 2027', 24304.04, 23.4, ['Monthly progress reports covering household registration and distribution, with daily monitoring briefs', 'Data-quality and performance briefs', 'Incident register with resolution status']],
+  ['Closure and handover, retention', 'Mar 2027, on acceptance', 10742.01, 10.3, ['DHIS2 integration package with MoH team sign-off', 'Handover package (administrative access, configuration baselines, integration artefacts, SOPs, training materials, asset register) with documented sign-off', 'Final implementation report approved']]
+].map(([trigger, inv, usd, pct, items], i) => ({ id: 'd' + (i + 1), trigger, inv, usd, pct, items }));
+const DL_ST = ['Not yet submitted', 'In progress', 'Submitted', 'Approved'];
+const PAY_ST = ['Not yet paid', 'Invoiced', 'Paid'];
+const usd = v => 'USD ' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const TOTAL = DL.reduce((a, d) => a + d.usd, 0);
+
+/* ===== saved state ===== */
+const KEY = 'icf_hcm_status_tracker_v1';
+let S = {}; try { S = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+S.uat = S.uat || {}; S.dl = S.dl || {}; S.pay = S.pay || {};
+if (S.msg == null) S.msg = 'Please find below the current status of the DIGIT HCM User Acceptance Testing action points and of the contract deliverables and payments.';
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const stU = id => S.uat[id] || UAT_ST[0], stD = id => S.dl[id] || DL_ST[0], stP = id => S.pay[id] || PAY_ST[0];
+const COL = { 'Awaiting eGov': ['#fff4e5', '#b45309'], 'In progress with eGov': ['#e8f1fd', '#0b5cad'], 'Fixed, awaiting retest': ['#eef2ff', '#4338ca'], 'Retested and closed': ['#e7f7ee', '#15803d'],
+  'Not yet submitted': ['#f1f5f9', '#475569'], 'In progress': ['#e8f1fd', '#0b5cad'], 'Submitted': ['#eef2ff', '#4338ca'], 'Approved': ['#e7f7ee', '#15803d'], 'Not yet paid': ['#fdecec', '#b91c1c'], 'Invoiced': ['#fff4e5', '#b45309'], 'Paid': ['#e7f7ee', '#15803d'] };
+const pill = s => `<span style="display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:500;background:${COL[s][0]};color:${COL[s][1]};white-space:nowrap">${esc(s)}</span>`;
+const opts = (list, v) => list.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('');
+
+/* ===== page ===== */
+function renderForm(){
+  $('to').value = S.to || ''; $('greet').value = S.greet || ''; $('msg').value = S.msg;
+  let area = '';
+  $('uat').innerHTML = UAT.map((u, i) => { const h = u.area !== area ? `<h3>${esc(u.area)}</h3>` : ''; area = u.area;
+    return `${h}<div class="item"><div><b>${i + 1}. ${esc(u.title)}</b><p>${esc(u.text)}</p></div><select data-u="${u.id}" aria-label="Status of ${esc(u.title)}">${opts(UAT_ST, stU(u.id))}</select></div>`; }).join('');
+  $('qs').innerHTML = QS.map(([q, a]) => `<div class="item" style="grid-template-columns:1fr"><div><b>${esc(q)}</b><p>${esc(a)}</p></div></div>`).join('');
+  $('dl').innerHTML = `<tr><th>#</th><th>Payment trigger and deliverables</th><th class="hide">Invoice date</th><th>Amount</th><th>Status</th></tr>` +
+    DL.map((d, i) => `<tr><td>${i + 1}</td><td><b style="font-weight:500">${esc(d.trigger)}</b><ul class="dlist">${d.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></td><td class="hide">${esc(d.inv)}</td>
+      <td class="n">${usd(d.usd)}<br><span class="muted">${d.pct}%</span></td><td><select data-d="${d.id}" aria-label="Deliverable status">${opts(DL_ST, stD(d.id))}</select><select data-p="${d.id}" aria-label="Payment status">${opts(PAY_ST, stP(d.id))}</select></td></tr>`).join('') +
+    `<tr class="tot"><td></td><td>Total</td><td class="hide"></td><td class="n">${usd(TOTAL)}<br><span class="muted">100%</span></td><td></td></tr>`;
+}
+function kpis(){ const closed = UAT.filter(u => stU(u.id) === 'Retested and closed').length, appr = DL.filter(d => stD(d.id) === 'Approved').length, paid = DL.filter(d => stP(d.id) === 'Paid'), paidSum = paid.reduce((a, d) => a + d.usd, 0);
+  $('kpis').innerHTML = `<div class="kpi"><b>${UAT.length - closed}</b><span>UAT items open</span></div><div class="kpi"><b>${closed}</b><span>UAT items closed</span></div><div class="kpi"><b>${appr} / ${DL.length}</b><span>Deliverables approved</span></div><div class="kpi"><b>${paid.length} / ${DL.length}</b><span>Payments received (${usd(paidSum)})</span></div>`;
+  return { closed, appr, paid: paid.length, paidSum }; }
+
+/* ===== the email: tables and inline styles only, so it shows the same in Gmail and Outlook ===== */
+const today = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Freetown' });
+const subject = () => `DIGIT HCM Status Update, ${today()}`;
+function emailHTML(){ const k = kpis(), F = 'font-family:Oswald,Arial,sans-serif;', th = 'background-color:#004080;color:#ffffff;font-weight:500;font-size:13px;padding:8px;text-align:left;', td = 'font-size:13.5px;color:#333333;padding:8px;border-bottom:1px solid #d6e2ef;vertical-align:top;';
+  const h2 = t => `<p style="font-size:17px;color:#004080;font-weight:500;margin:26px 0 8px;border-bottom:2px solid #d6e2ef;padding-bottom:6px;">${t}</p>`;
+  let area = '';
+  const uatRows = UAT.map((u, i) => { const h = u.area !== area ? `<tr><td colspan="3" style="font-size:13px;color:#004080;font-weight:500;padding:12px 8px 4px;">${esc(u.area)}</td></tr>` : ''; area = u.area;
+    return `${h}<tr><td style="${td}width:24px;">${i + 1}</td><td style="${td}"><strong style="font-weight:500;">${esc(u.title)}</strong><br><span style="font-size:12.5px;color:#5b6b7f;">${esc(u.text)}</span></td><td style="${td}width:150px;">${pill(stU(u.id))}</td></tr>`; }).join('');
+  const dlRows = DL.map((d, i) => `<tr><td style="${td}width:24px;">${i + 1}</td><td style="${td}"><strong style="font-weight:500;">${esc(d.trigger)}</strong><br><span style="font-size:12.5px;color:#5b6b7f;">Invoice date: ${esc(d.inv)}</span></td><td style="${td}text-align:right;white-space:nowrap;">${usd(d.usd)}<br><span style="font-size:12px;color:#5b6b7f;">${d.pct}%</span></td><td style="${td}">${pill(stD(d.id))}<br><span style="display:inline-block;height:5px;"></span><br>${pill(stP(d.id))}</td></tr>`).join('');
+  const body = `<p style="font-size:17px;color:#333333;margin:0px;">Dear ${esc(S.greet || 'All')},</p>
+    <p style="font-size:16px;color:#333333;line-height:1.7;margin:12px 0 0;">${esc(S.msg).replace(/\n/g, '<br>')}</p>
+    <table width="100%" style="border-collapse:collapse;margin-top:16px;"><tr>
+      <td style="text-align:center;padding:10px;border:1px solid #d6e2ef;border-radius:8px;background-color:#f8fbff;"><span style="font-size:22px;color:#004080;font-weight:600;">${UAT.length - k.closed}</span><br><span style="font-size:12px;color:#5b6b7f;">UAT items open</span></td>
+      <td style="text-align:center;padding:10px;border:1px solid #d6e2ef;background-color:#f8fbff;"><span style="font-size:22px;color:#004080;font-weight:600;">${k.appr} / ${DL.length}</span><br><span style="font-size:12px;color:#5b6b7f;">Deliverables approved</span></td>
+      <td style="text-align:center;padding:10px;border:1px solid #d6e2ef;background-color:#f8fbff;"><span style="font-size:22px;color:#004080;font-weight:600;">${k.paid} / ${DL.length}</span><br><span style="font-size:12px;color:#5b6b7f;">Payments received</span></td></tr></table>
+    ${h2('1. User Acceptance Testing (UAT)')}
+    <p style="font-size:14px;color:#5b6b7f;margin:0 0 6px;">Date of testing: 25th November 2026. NMCP recommendations that need action from eGov.</p>
+    <table width="100%" style="border-collapse:collapse;"><tr><th style="${th}">#</th><th style="${th}">Action point</th><th style="${th}">Status</th></tr>${uatRows}</table>
+    ${h2('2. Deliverables and payment status')}
+    <table width="100%" style="border-collapse:collapse;"><tr><th style="${th}">#</th><th style="${th}">Payment trigger</th><th style="${th}text-align:right;">Amount</th><th style="${th}">Deliverable and payment</th></tr>${dlRows}
+      <tr><td style="${td}border-top:2px solid #004080;"></td><td style="${td}border-top:2px solid #004080;font-weight:600;">Total</td><td style="${td}border-top:2px solid #004080;text-align:right;font-weight:600;white-space:nowrap;">${usd(TOTAL)}</td><td style="${td}border-top:2px solid #004080;font-size:12.5px;">Received: ${usd(k.paidSum)}</td></tr></table>
+    <table width="100%" style="border-collapse:collapse;margin-top:24px;"><tr><td style="background-color:#eef5fd;border-left:4px solid #0066cc;padding:12px 14px;font-size:13.5px;color:#333333;line-height:1.6;">
+      <strong style="font-weight:500;">This is an automated status update sent from a no reply address.</strong> Please do not reply to this email. For questions or comments, contact <a href="mailto:${CONTACT}" style="color:#004080;">${CONTACT}</a>.</td></tr></table>
+    <p style="font-size:16px;color:#333333;line-height:1.6;margin:24px 0 0;">Warm regards,<br><br><strong>Mohamed Sillah Kanu</strong><br><em style="color:#004080;">Chief Executive Officer</em><br><a href="tel:+12408896759" style="color:#004080;text-decoration-line:none;">Tel: +1 240-889-6759</a></p>`;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background-color:#e9eef5;">
+<table style="${F}font-size:medium;max-width:650px;background-color:#004080;color:#ffffff;" width="100%" align="center"><tr><td style="padding:25px 30px;text-align:center;">
+  <img style="vertical-align:middle;border:none;border-radius:8px;" src="${LOGO}" alt="ICF-SL Logo" width="140"><h3 style="margin:12px 0px 5px;font-size:14px;font-weight:500;letter-spacing:1px;">Informatics Consultancy Firm (ICF-SL)</h3><p style="margin:0px;font-size:10px;"><em>Advancing Data-Driven Solutions for Health and Development</em></p></td></tr></table>
+<table style="color:#000000;${F}font-size:medium;background-color:#f4f7fb;max-width:650px;border-collapse:collapse;padding:10px;" width="100%" align="center"><tr><td>
+ <table style="border:4px solid #004080;border-radius:14px;padding:6px;" width="100%"><tr><td>
+  <table style="border:3px solid #0066cc;border-radius:12px;padding:6px;" width="100%"><tr><td>
+   <table style="border:2px solid #007bff;border-radius:10px;padding:6px;" width="100%"><tr><td>
+    <table style="background-color:#ffffff;border:1px solid #004080;border-radius:8px;" width="100%"><tr><td style="padding:30px;">${body}</td></tr></table>
+   </td></tr></table></td></tr></table></td></tr></table></td></tr></table>
+<table style="${F}font-size:medium;max-width:650px;background-color:#004080;color:#ffffff;" width="100%" align="center"><tr><td style="padding:20px 30px;text-align:center;font-size:13px;line-height:1.7;">
+  <p style="margin:0px;font-size:12px;">10 Krootown Road, Freetown, Sierra Leone</p><p style="margin:0px;font-size:11px;">© 2026 Informatics Consultancy Firm-Sierra Leone (ICF-SL)</p></td></tr></table></body></html>`; }
+
+function preview(){ $('pv').srcdoc = emailHTML(); }
+function refresh(){ save(); preview(); }
+
+/* ===== events ===== */
+document.addEventListener('change', e => { const t = e.target;
+  if (t.dataset.u) S.uat[t.dataset.u] = t.value; else if (t.dataset.d) S.dl[t.dataset.d] = t.value; else if (t.dataset.p) S.pay[t.dataset.p] = t.value; else return; refresh(); });
+['to', 'greet', 'msg'].forEach(k => $(k).addEventListener('input', () => { S[k] = $(k).value; clearTimeout(window._t); window._t = setTimeout(refresh, 300); }));
+const recipients = () => (S.to || '').split(/[,;\s]+/).map(s => s.trim()).filter(Boolean);
+const okMail = s => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s);
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(emailHTML()); $('out').className = 'msg ok'; $('out').textContent = 'The email HTML is copied.'; } catch (e) { $('out').className = 'msg bad'; $('out').textContent = 'Copying is blocked in this browser.'; } };
+$('send').onclick = async () => { const to = recipients(), bad = to.filter(s => !okMail(s)), out = $('out');
+  if (!to.length){ out.className = 'msg bad'; out.textContent = 'Add at least one recipient email address.'; return; }
+  if (bad.length){ out.className = 'msg bad'; out.textContent = 'Check these addresses: ' + bad.join(', '); return; }
+  if (!SEND_URL){ out.className = 'msg bad'; out.textContent = 'Sending is not set up yet: paste the Apps Script web app address into SEND_URL at the top of this file.'; return; }
+  if (!confirm(`Send the status update to ${to.length} recipient${to.length > 1 ? 's' : ''}?`)) return;
+  $('send').disabled = true; out.className = 'msg'; out.textContent = 'Sending…';
+  try { await fetch(SEND_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: SEND_KEY, to, subject: subject(), html: emailHTML() }) });
+    S.lastSent = new Date().toISOString(); save(); out.className = 'msg ok'; out.textContent = `Sent to ${to.length} recipient${to.length > 1 ? 's' : ''} at ${new Date().toLocaleTimeString()}. Check the Sent log sheet if anyone says it did not arrive.`; }
+  catch (e) { out.className = 'msg bad'; out.textContent = 'Could not reach the sending service. Check the internet connection and try again.'; }
+  $('send').disabled = false; };
+
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b)); $('trk').hidden = b.dataset.tab !== 'trk'; $('eml').hidden = b.dataset.tab !== 'eml'; if (b.dataset.tab === 'eml') preview(); window.scrollTo(0, 0); });
+renderForm(); refresh();
+</script>
+</body>
+</html>
