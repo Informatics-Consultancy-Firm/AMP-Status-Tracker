@@ -3,7 +3,7 @@
 <head>
 <script>
 /* ===== settings: paste the web app address from Apps Script (Deploy, New deployment, Web app) and the same key as in StatusUpdate.gs ===== */
-const SEND_URL = '';
+const SEND_URL = 'https://script.google.com/macros/s/AKfycbzoeGNydUwWVz9h6cLS2xd0EORVHtfekSJXWU7iUNpOL96RWGpLPt9ryJfU6Sh10V8Fvg/exec';
 const SEND_KEY = 'CHANGE-ME-icf-status-2026';
 </script>
 <meta charset="utf-8">
@@ -46,7 +46,7 @@ table.dl th{background:var(--navy);color:#fff;font-weight:500;text-align:left;pa
 table.dl td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
 table.dl td.n{text-align:right;white-space:nowrap}
 table.dl tr.tot td{font-weight:600;border-top:2px solid var(--navy)}
-table.dl select{font-size:13.5px;padding:6px;margin:3px 0}
+table.dl select{font-size:13.5px;padding:6px;margin:3px 0;min-width:150px}
 .dlist{margin:4px 0 0;padding-left:16px;font-size:12.5px;color:var(--muted);line-height:1.45}
 .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:500}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -61,7 +61,36 @@ button:disabled{opacity:.55;cursor:default}
 .tab{background:#fff;color:var(--navy);border:1.5px solid var(--navy);flex:1;justify-content:center}
 .tab.on{background:var(--navy);color:#fff}
 iframe{width:100%;height:720px;border:1px solid var(--line);border-radius:8px;background:#fff}
-@media(max-width:640px){.item{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.card{padding:14px}table.dl{font-size:13px}table.dl .hide{display:none}}
+.sizes{display:flex;gap:6px;margin:0 0 8px}
+.sz{background:#fff;color:var(--navy);border:1.5px solid var(--line);padding:7px 12px;font-size:14px}
+.sz.on{border-color:var(--navy);background:#eef5fd}
+.pvw{overflow-x:auto;background:#e9eef5;border-radius:8px;padding:6px}
+.pvw iframe{display:block;margin:0 auto;max-width:none;transition:width .2s}
+input,textarea,select{max-width:100%}
+/* tablet */
+@media(max-width:1024px){.wrap{max-width:100%}.card{padding:18px}.item{grid-template-columns:1fr 190px}}
+/* phone */
+@media(max-width:640px){
+  .band{padding:16px 12px}.band img{width:96px}.band h1{font-size:15px}.band.foot{padding:12px}
+  .body{padding:4px}.f1,.f2,.f3{padding:3px}.f1{border-width:3px}.f2{border-width:2px}.card{padding:12px}
+  h2{font-size:17px}p,li{font-size:14.5px}
+  .kpis{grid-template-columns:repeat(2,1fr)}.kpi b{font-size:21px}
+  .item{grid-template-columns:1fr;gap:8px}
+  .tabs button{padding:10px 8px}
+  table.dl,table.dl tbody,table.dl tr,table.dl td{display:block;width:100%}
+  table.dl tr:first-child{display:none}
+  table.dl tr{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:8px 10px}
+  table.dl td{border:0;padding:4px 0}
+  table.dl td.no{font-weight:600;color:var(--navy)}
+  table.dl td.no:before{content:'Payment '}
+  table.dl td.hide,table.dl td.n{text-align:left}
+  table.dl td[data-l]:before{content:attr(data-l) ': ';color:var(--muted);font-size:12.5px;display:block}
+  table.dl td.n br{display:none}table.dl td.n .muted{margin-left:6px}
+  table.dl tr.tot{border:2px solid var(--navy)}table.dl tr.tot td.no,table.dl tr.tot td.hide{display:none}
+  table.dl select{width:100%}
+  .btns button{flex:1;justify-content:center}
+  .pvw{padding:0}iframe{height:620px}
+}
 </style>
 </head>
 <body>
@@ -97,7 +126,8 @@ iframe{width:100%;height:720px;border:1px solid var(--line);border-radius:8px;ba
 
     <h2>Email preview</h2>
     <div class="note">Recipients get this as a no reply email. The notice at the bottom tells them not to reply and gives your contact email instead.</div>
-    <iframe id="pv" title="Email preview"></iframe>
+    <div class="sizes" role="group" aria-label="Preview size"><button class="sz" data-w="375"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Phone</button><button class="sz" data-w="768"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M11 18h2"/></svg>Tablet</button><button class="sz on" data-w="0"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Computer</button></div>
+    <div class="pvw"><iframe id="pv" title="Email preview"></iframe></div>
     <div class="btns"><button id="send"><svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>Send status update</button>
       <button class="sec" id="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy email HTML</button></div>
     <div class="msg" id="out"></div>
@@ -160,7 +190,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 const stU = id => S.uat[id] || UAT_ST[0], stD = id => S.dl[id] || DL_ST[0], stP = id => S.pay[id] || PAY_ST[0];
 const COL = { 'Awaiting eGov': ['#fff4e5', '#b45309'], 'In progress with eGov': ['#e8f1fd', '#0b5cad'], 'Fixed, awaiting retest': ['#eef2ff', '#4338ca'], 'Retested and closed': ['#e7f7ee', '#15803d'],
   'Not yet submitted': ['#f1f5f9', '#475569'], 'In progress': ['#e8f1fd', '#0b5cad'], 'Submitted': ['#eef2ff', '#4338ca'], 'Approved': ['#e7f7ee', '#15803d'], 'Not yet paid': ['#fdecec', '#b91c1c'], 'Invoiced': ['#fff4e5', '#b45309'], 'Paid': ['#e7f7ee', '#15803d'] };
-const pill = s => `<span style="display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:500;background:${COL[s][0]};color:${COL[s][1]};white-space:nowrap">${esc(s)}</span>`;
+const pill = s => `<span class="pl" style="display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:500;background:${COL[s][0]};color:${COL[s][1]};white-space:nowrap">${esc(s)}</span>`;
 const opts = (list, v) => list.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('');
 
 /* ===== page ===== */
@@ -170,10 +200,10 @@ function renderForm(){
   $('uat').innerHTML = UAT.map((u, i) => { const h = u.area !== area ? `<h3>${esc(u.area)}</h3>` : ''; area = u.area;
     return `${h}<div class="item"><div><b>${i + 1}. ${esc(u.title)}</b><p>${esc(u.text)}</p></div><select data-u="${u.id}" aria-label="Status of ${esc(u.title)}">${opts(UAT_ST, stU(u.id))}</select></div>`; }).join('');
   $('qs').innerHTML = QS.map(([q, a]) => `<div class="item" style="grid-template-columns:1fr"><div><b>${esc(q)}</b><p>${esc(a)}</p></div></div>`).join('');
-  $('dl').innerHTML = `<tr><th>#</th><th>Payment trigger and deliverables</th><th class="hide">Invoice date</th><th>Amount</th><th>Status</th></tr>` +
-    DL.map((d, i) => `<tr><td>${i + 1}</td><td><b style="font-weight:500">${esc(d.trigger)}</b><ul class="dlist">${d.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></td><td class="hide">${esc(d.inv)}</td>
-      <td class="n">${usd(d.usd)}<br><span class="muted">${d.pct}%</span></td><td><select data-d="${d.id}" aria-label="Deliverable status">${opts(DL_ST, stD(d.id))}</select><select data-p="${d.id}" aria-label="Payment status">${opts(PAY_ST, stP(d.id))}</select></td></tr>`).join('') +
-    `<tr class="tot"><td></td><td>Total</td><td class="hide"></td><td class="n">${usd(TOTAL)}<br><span class="muted">100%</span></td><td></td></tr>`;
+  $('dl').innerHTML = `<tr><th class="no">#</th><th>Payment trigger and deliverables</th><th class="hide">Invoice date</th><th>Amount</th><th>Status</th></tr>` +
+    DL.map((d, i) => `<tr><td class="no">${i + 1}</td><td><b style="font-weight:500">${esc(d.trigger)}</b><ul class="dlist">${d.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></td><td class="hide" data-l="Invoice date">${esc(d.inv)}</td>
+      <td class="n" data-l="Amount">${usd(d.usd)}<br><span class="muted">${d.pct}%</span></td><td class="st" data-l="Deliverable and payment"><select data-d="${d.id}" aria-label="Deliverable status">${opts(DL_ST, stD(d.id))}</select><select data-p="${d.id}" aria-label="Payment status">${opts(PAY_ST, stP(d.id))}</select></td></tr>`).join('') +
+    `<tr class="tot"><td class="no"></td><td>Total</td><td class="hide"></td><td class="n" data-l="Amount">${usd(TOTAL)}<br><span class="muted">100%</span></td><td></td></tr>`;
 }
 function kpis(){ const closed = UAT.filter(u => stU(u.id) === 'Retested and closed').length, appr = DL.filter(d => stD(d.id) === 'Approved').length, paid = DL.filter(d => stP(d.id) === 'Paid'), paidSum = paid.reduce((a, d) => a + d.usd, 0);
   $('kpis').innerHTML = `<div class="kpi"><b>${UAT.length - closed}</b><span>UAT items open</span></div><div class="kpi"><b>${closed}</b><span>UAT items closed</span></div><div class="kpi"><b>${appr} / ${DL.length}</b><span>Deliverables approved</span></div><div class="kpi"><b>${paid.length} / ${DL.length}</b><span>Payments received (${usd(paidSum)})</span></div>`;
@@ -186,31 +216,31 @@ function emailHTML(){ const k = kpis(), F = 'font-family:Oswald,Arial,sans-serif
   const h2 = t => `<p style="font-size:17px;color:#004080;font-weight:500;margin:26px 0 8px;border-bottom:2px solid #d6e2ef;padding-bottom:6px;">${t}</p>`;
   let area = '';
   const uatRows = UAT.map((u, i) => { const h = u.area !== area ? `<tr><td colspan="3" style="font-size:13px;color:#004080;font-weight:500;padding:12px 8px 4px;">${esc(u.area)}</td></tr>` : ''; area = u.area;
-    return `${h}<tr><td style="${td}width:24px;">${i + 1}</td><td style="${td}"><strong style="font-weight:500;">${esc(u.title)}</strong><br><span style="font-size:12.5px;color:#5b6b7f;">${esc(u.text)}</span></td><td style="${td}width:150px;">${pill(stU(u.id))}</td></tr>`; }).join('');
-  const dlRows = DL.map((d, i) => `<tr><td style="${td}width:24px;">${i + 1}</td><td style="${td}"><strong style="font-weight:500;">${esc(d.trigger)}</strong><br><span style="font-size:12.5px;color:#5b6b7f;">Invoice date: ${esc(d.inv)}</span></td><td style="${td}text-align:right;white-space:nowrap;">${usd(d.usd)}<br><span style="font-size:12px;color:#5b6b7f;">${d.pct}%</span></td><td style="${td}">${pill(stD(d.id))}<br><span style="display:inline-block;height:5px;"></span><br>${pill(stP(d.id))}</td></tr>`).join('');
+    return `${h}<tr><td class="cl" style="${td}width:24px;">${i + 1}</td><td class="cl" style="${td}"><strong style="font-weight:500;">${esc(u.title)}</strong><br><span style="font-size:12.5px;color:#5b6b7f;">${esc(u.text)}</span></td><td class="stc cl stk" style="${td}width:150px;">${pill(stU(u.id))}</td></tr>`; }).join('');
+  const dlRows = DL.map((d, i) => `<tr><td class="cl" style="${td}width:24px;">${i + 1}</td><td class="cl" style="${td}"><strong style="font-weight:500;">${esc(d.trigger)}</strong><br><span style="font-size:12.5px;color:#5b6b7f;">Invoice date: ${esc(d.inv)}</span></td><td class="amt cl stk" style="${td}text-align:right;white-space:nowrap;">${usd(d.usd)}<br><span style="font-size:12px;color:#5b6b7f;">${d.pct}%</span></td><td class="cl stk" style="${td}">${pill(stD(d.id))}<br><span style="display:inline-block;height:5px;"></span><br>${pill(stP(d.id))}</td></tr>`).join('');
   const body = `<p style="font-size:17px;color:#333333;margin:0px;">Dear ${esc(S.greet || 'All')},</p>
     <p style="font-size:16px;color:#333333;line-height:1.7;margin:12px 0 0;">${esc(S.msg).replace(/\n/g, '<br>')}</p>
     <table width="100%" style="border-collapse:collapse;margin-top:16px;"><tr>
-      <td style="text-align:center;padding:10px;border:1px solid #d6e2ef;border-radius:8px;background-color:#f8fbff;"><span style="font-size:22px;color:#004080;font-weight:600;">${UAT.length - k.closed}</span><br><span style="font-size:12px;color:#5b6b7f;">UAT items open</span></td>
-      <td style="text-align:center;padding:10px;border:1px solid #d6e2ef;background-color:#f8fbff;"><span style="font-size:22px;color:#004080;font-weight:600;">${k.appr} / ${DL.length}</span><br><span style="font-size:12px;color:#5b6b7f;">Deliverables approved</span></td>
-      <td style="text-align:center;padding:10px;border:1px solid #d6e2ef;background-color:#f8fbff;"><span style="font-size:22px;color:#004080;font-weight:600;">${k.paid} / ${DL.length}</span><br><span style="font-size:12px;color:#5b6b7f;">Payments received</span></td></tr></table>
+      <td class="kc" style="text-align:center;padding:10px;border:1px solid #d6e2ef;border-radius:8px;background-color:#f8fbff;"><span class="kp" style="font-size:22px;color:#004080;font-weight:600;">${UAT.length - k.closed}</span><br><span class="kl" style="font-size:12px;color:#5b6b7f;">UAT items open</span></td>
+      <td class="kc" style="text-align:center;padding:10px;border:1px solid #d6e2ef;background-color:#f8fbff;"><span class="kp" style="font-size:22px;color:#004080;font-weight:600;">${k.appr} / ${DL.length}</span><br><span class="kl" style="font-size:12px;color:#5b6b7f;">Deliverables approved</span></td>
+      <td class="kc" style="text-align:center;padding:10px;border:1px solid #d6e2ef;background-color:#f8fbff;"><span class="kp" style="font-size:22px;color:#004080;font-weight:600;">${k.paid} / ${DL.length}</span><br><span class="kl" style="font-size:12px;color:#5b6b7f;">Payments received</span></td></tr></table>
     ${h2('1. User Acceptance Testing (UAT)')}
     <p style="font-size:14px;color:#5b6b7f;margin:0 0 6px;">Date of testing: 25th November 2026. NMCP recommendations that need action from eGov.</p>
-    <table width="100%" style="border-collapse:collapse;"><tr><th style="${th}">#</th><th style="${th}">Action point</th><th style="${th}">Status</th></tr>${uatRows}</table>
+    <table width="100%" style="border-collapse:collapse;"><tr><th class="cl" style="${th}">#</th><th class="cl" style="${th}">Action point</th><th class="cl hx" style="${th}">Status</th></tr>${uatRows}</table>
     ${h2('2. Deliverables and payment status')}
-    <table width="100%" style="border-collapse:collapse;"><tr><th style="${th}">#</th><th style="${th}">Payment trigger</th><th style="${th}text-align:right;">Amount</th><th style="${th}">Deliverable and payment</th></tr>${dlRows}
-      <tr><td style="${td}border-top:2px solid #004080;"></td><td style="${td}border-top:2px solid #004080;font-weight:600;">Total</td><td style="${td}border-top:2px solid #004080;text-align:right;font-weight:600;white-space:nowrap;">${usd(TOTAL)}</td><td style="${td}border-top:2px solid #004080;font-size:12.5px;">Received: ${usd(k.paidSum)}</td></tr></table>
+    <table width="100%" style="border-collapse:collapse;"><tr><th class="cl" style="${th}">#</th><th class="cl" style="${th}">Payment trigger</th><th class="cl hx" style="${th}text-align:right;">Amount</th><th class="cl hx" style="${th}">Deliverable and payment</th></tr>${dlRows}
+      <tr><td class="cl" style="${td}border-top:2px solid #004080;"></td><td class="cl" style="${td}border-top:2px solid #004080;font-weight:600;">Total</td><td class="cl" style="${td}border-top:2px solid #004080;text-align:right;font-weight:600;white-space:nowrap;" class="amt stk">${usd(TOTAL)}</td><td class="cl stk" style="${td}border-top:2px solid #004080;font-size:12.5px;">Received: ${usd(k.paidSum)}</td></tr></table>
     <table width="100%" style="border-collapse:collapse;margin-top:24px;"><tr><td style="background-color:#eef5fd;border-left:4px solid #0066cc;padding:12px 14px;font-size:13.5px;color:#333333;line-height:1.6;">
-      <strong style="font-weight:500;">This is an automated status update sent from a no reply address.</strong> Please do not reply to this email. For questions or comments, contact <a href="mailto:${CONTACT}" style="color:#004080;">${CONTACT}</a>.</td></tr></table>
+      <strong style="font-weight:500;">This is an automated status update sent from a no reply address.</strong> Please do not reply to this email. For questions or comments, contact <a href="mailto:${CONTACT}" style="color:#004080;word-break:break-all;">${CONTACT}</a>.</td></tr></table>
     <p style="font-size:16px;color:#333333;line-height:1.6;margin:24px 0 0;">Warm regards,<br><br><strong>Mohamed Sillah Kanu</strong><br><em style="color:#004080;">Chief Executive Officer</em><br><a href="tel:+12408896759" style="color:#004080;text-decoration-line:none;">Tel: +1 240-889-6759</a></p>`;
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background-color:#e9eef5;">
-<table style="${F}font-size:medium;max-width:650px;background-color:#004080;color:#ffffff;" width="100%" align="center"><tr><td style="padding:25px 30px;text-align:center;">
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>@media only screen and (max-width:600px){.fr{padding:2px !important}.pad{padding:12px !important}.hd{padding:18px 12px !important}.kp{font-size:18px !important}.pl{white-space:normal !important}.stc{width:auto !important}.amt{white-space:normal !important;font-size:12.5px !important}.cl{padding:6px 4px !important;font-size:12.5px !important}.kc{padding:6px 2px !important}.kl{font-size:11px !important}}</style></head><body style="margin:0;padding:0;background-color:#e9eef5;">
+<table style="${F}font-size:medium;max-width:650px;background-color:#004080;color:#ffffff;" width="100%" align="center"><tr><td class="hd" style="padding:25px 30px;text-align:center;">
   <img style="vertical-align:middle;border:none;border-radius:8px;" src="${LOGO}" alt="ICF-SL Logo" width="140"><h3 style="margin:12px 0px 5px;font-size:14px;font-weight:500;letter-spacing:1px;">Informatics Consultancy Firm (ICF-SL)</h3><p style="margin:0px;font-size:10px;"><em>Advancing Data-Driven Solutions for Health and Development</em></p></td></tr></table>
 <table style="color:#000000;${F}font-size:medium;background-color:#f4f7fb;max-width:650px;border-collapse:collapse;padding:10px;" width="100%" align="center"><tr><td>
- <table style="border:4px solid #004080;border-radius:14px;padding:6px;" width="100%"><tr><td>
-  <table style="border:3px solid #0066cc;border-radius:12px;padding:6px;" width="100%"><tr><td>
-   <table style="border:2px solid #007bff;border-radius:10px;padding:6px;" width="100%"><tr><td>
-    <table style="background-color:#ffffff;border:1px solid #004080;border-radius:8px;" width="100%"><tr><td style="padding:30px;">${body}</td></tr></table>
+ <table class="fr" cellspacing="0" cellpadding="0" style="border:4px solid #004080;border-radius:14px;padding:6px;" width="100%"><tr><td>
+  <table class="fr" cellspacing="0" cellpadding="0" style="border:3px solid #0066cc;border-radius:12px;padding:6px;" width="100%"><tr><td>
+   <table class="fr" cellspacing="0" cellpadding="0" style="border:2px solid #007bff;border-radius:10px;padding:6px;" width="100%"><tr><td>
+    <table cellspacing="0" cellpadding="0" style="background-color:#ffffff;border:1px solid #004080;border-radius:8px;" width="100%"><tr><td class="pad" style="padding:30px;">${body}</td></tr></table>
    </td></tr></table></td></tr></table></td></tr></table></td></tr></table>
 <table style="${F}font-size:medium;max-width:650px;background-color:#004080;color:#ffffff;" width="100%" align="center"><tr><td style="padding:20px 30px;text-align:center;font-size:13px;line-height:1.7;">
   <p style="margin:0px;font-size:12px;">10 Krootown Road, Freetown, Sierra Leone</p><p style="margin:0px;font-size:11px;">© 2026 Informatics Consultancy Firm-Sierra Leone (ICF-SL)</p></td></tr></table></body></html>`; }
@@ -236,6 +266,7 @@ $('send').onclick = async () => { const to = recipients(), bad = to.filter(s => 
   catch (e) { out.className = 'msg bad'; out.textContent = 'Could not reach the sending service. Check the internet connection and try again.'; }
   $('send').disabled = false; };
 
+document.querySelectorAll('.sz').forEach(b => b.onclick = () => { document.querySelectorAll('.sz').forEach(x => x.classList.toggle('on', x === b)); const w = +b.dataset.w; $('pv').style.width = w ? w + 'px' : '100%'; });
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b)); $('trk').hidden = b.dataset.tab !== 'trk'; $('eml').hidden = b.dataset.tab !== 'eml'; if (b.dataset.tab === 'eml') preview(); window.scrollTo(0, 0); });
 renderForm(); refresh();
 </script>
