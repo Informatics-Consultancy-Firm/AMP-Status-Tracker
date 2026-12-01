@@ -207,7 +207,7 @@ const DL = [
   ['Closure and handover, retention', 'Mar 2027, on acceptance', 10742.01, 10.3, ['DHIS2 integration package with MoH team sign-off', 'Handover package (administrative access, configuration baselines, integration artefacts, SOPs, training materials, asset register) with documented sign-off', 'Final implementation report approved']]
 ].map(([trigger, inv, usd, pct, items], i) => ({ id: 'd' + (i + 1), trigger, inv, usd, pct, items }));
 const DL_ST = ['Not yet submitted', 'In progress', 'Submitted', 'Approved'];
-const PAY_ST = ['Not yet paid', 'Invoiced', 'Paid'];
+const PAY_ST = ['Not yet paid', 'In progress', 'Submitted invoice', 'Paid'];
 const usd = v => 'USD ' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const TOTAL = DL.reduce((a, d) => a + d.usd, 0);
 
@@ -220,9 +220,9 @@ const DONE = ['In progress', 'Submitted', 'Approved'], repName = id => stD(id) =
 if (S.msg == null) S.msg = 'Please find below the current status of the DIGIT HCM User Acceptance Testing action points and of the contract deliverables and payments.';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const dirty = () => { S.dirtyAt = new Date().toISOString(); syncNote(); };
-const stU = id => { const v = OLD_U[S.uat[id]] || S.uat[id]; return UAT_ST.includes(v) ? v : UAT_ST[0]; }, stD = id => S.dl[id] || DL_ST[0], stP = id => S.pay[id] || PAY_ST[0];
+const stU = id => { const v = OLD_U[S.uat[id]] || S.uat[id]; return UAT_ST.includes(v) ? v : UAT_ST[0]; }, stD = id => S.dl[id] || DL_ST[0], stP = id => { const v = S.pay[id] === 'Invoiced' ? 'Submitted invoice' : S.pay[id]; return PAY_ST.includes(v) ? v : PAY_ST[0]; };
 const COL = { 'Not yet': ['#fdecec', '#b91c1c'], 'Completed': ['#e7f7ee', '#15803d'], 'Awaiting eGov': ['#fff4e5', '#b45309'], 'In progress with eGov': ['#e8f1fd', '#0b5cad'], 'Fixed, awaiting retest': ['#eef2ff', '#4338ca'], 'Retested and closed': ['#e7f7ee', '#15803d'],
-  'Not yet submitted': ['#f1f5f9', '#475569'], 'In progress': ['#e8f1fd', '#0b5cad'], 'Submitted': ['#eef2ff', '#4338ca'], 'Approved': ['#e7f7ee', '#15803d'], 'Not yet paid': ['#fdecec', '#b91c1c'], 'Invoiced': ['#fff4e5', '#b45309'], 'Paid': ['#e7f7ee', '#15803d'] };
+  'Not yet submitted': ['#f1f5f9', '#475569'], 'In progress': ['#e8f1fd', '#0b5cad'], 'Submitted': ['#eef2ff', '#4338ca'], 'Approved': ['#e7f7ee', '#15803d'], 'Not yet paid': ['#fdecec', '#b91c1c'], 'Submitted invoice': ['#fff4e5', '#b45309'], 'Paid': ['#e7f7ee', '#15803d'] };
 const pill = s => `<span class="pl" style="display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:500;background:${COL[s][0]};color:${COL[s][1]};white-space:nowrap">${esc(s)}</span>`;
 const opts = (list, v) => list.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('');
 
